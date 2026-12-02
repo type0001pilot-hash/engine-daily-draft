@@ -3,7 +3,20 @@ import json, os, sys, urllib.request, urllib.error, datetime
 KEY = os.environ["GEMINI_API_KEY"]
 GH = os.environ["GITHUB_TOKEN"]
 REPO = os.environ["GITHUB_REPOSITORY"]
-MODELS = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"]
+def pick_models():
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", headers={"x-goog-api-key": KEY})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        items = json.load(r).get("models", [])
+    names = [m["name"].split("/")[-1] for m in items if "generateContent" in m.get("supportedGenerationMethods", [])]
+    bad = ("image", "tts", "live", "audio", "embed", "thinking", "robotics", "computer", "customtools", "gemma", "nano", "learnlm")
+    good = [n for n in names if "flash" in n and not any(b in n for b in bad)]
+    lite = [n for n in good if "lite" in n]
+    return [n for n in good if n not in lite] + lite, names
+
+try:
+    MODELS, ALL = pick_models()
+except Exception as e:
+    MODELS, ALL = ["gemini-flash-latest"], ["list failed: " + str(e)[:80]]
 
 PROMPT = """You write one short TikTok video draft per day for a small-engine channel
 (minibikes, go-karts, mowers, paragliders, flipping and fixing).
@@ -45,7 +58,7 @@ for attempt in range(3):
         break
     time.sleep(20)
 if draft is None:
-    draft = "Draft failed. Errors: " + "; ".join(errs[-6:])
+    draft = "Draft failed. Errors: " + "; ".join(errs[-4:]) + " | models: " + ", ".join(ALL[:12])
 
 title = "Daily draft " + datetime.date.today().isoformat()
 body = draft + "\n\n---\nReply YES to approve, or tell me what to change. Nothing posts without a yes.\n(model: " + used + ")"
