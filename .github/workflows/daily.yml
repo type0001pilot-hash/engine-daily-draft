@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   issues: write
-  contents: read
+  contents: write
 jobs:
   draft:
     runs-on: ubuntu-latest
@@ -15,3 +15,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit queue update
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- QUEUE.txt; then
+            echo "no queue change"
+          else
+            git add QUEUE.txt
+            git commit -m "Consume queued hook"
+            git push
+          fi
