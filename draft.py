@@ -31,17 +31,21 @@ def call(model):
         data = json.load(r)
     return data["candidates"][0]["content"]["parts"][0]["text"]
 
-draft, last = None, None
-for m in MODELS:
-    try:
-        draft = call(m)
-        used = m
+import time
+draft, errs, used = None, [], "none"
+for attempt in range(3):
+    for m in MODELS:
+        try:
+            draft = call(m)
+            used = m
+            break
+        except Exception as e:
+            errs.append(m + ": " + str(e)[:80])
+    if draft:
         break
-    except Exception as e:
-        last = f"{m}: {e}"
+    time.sleep(20)
 if draft is None:
-    draft = "Draft failed. Last error: " + str(last)
-    used = "none"
+    draft = "Draft failed. Errors: " + "; ".join(errs[-6:])
 
 title = "Daily draft " + datetime.date.today().isoformat()
 body = draft + "\n\n---\nReply YES to approve, or tell me what to change. Nothing posts without a yes.\n(model: " + used + ")"
