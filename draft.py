@@ -39,7 +39,7 @@ Voice: blunt, experienced shop owner. Gravelly, no fluff, trustworthy.
 Rules:
 - Public how-to or shop-truth content only. Nothing private, no customer info.
 - Start with a hook aimed at people who turn wrenches or buy used engines.
-- About 40 seconds spoken (roughly 90 to 110 words).
+- About 25 seconds spoken (roughly 55 to 75 words).
 - Do not invent specs, torque numbers, or part numbers. If unsure, keep it general.
 Today is {today}. Pick a fresh topic and give:
 TOPIC:
@@ -56,7 +56,7 @@ Voice: blunt, deadpan, a little gruff. Trustworthy, no fluff.
 Today's draft must use this exact first line, unchanged:
 HOOK: {hook}
 Rules:
-- Build on the hook with a roughly 40-second script (90 to 110 words). Sarcastic dark-story tone fits.
+- Build on the hook with a roughly 25-second script (55 to 75 words). Sarcastic dark-story tone fits.
 - Keep it first-person, about the creator's own experience. No invented stats presented as fact.
 - No calls to harass anyone and no slurs. Profanity at the hook's register is fine.
 - Public content only. Nothing private.
